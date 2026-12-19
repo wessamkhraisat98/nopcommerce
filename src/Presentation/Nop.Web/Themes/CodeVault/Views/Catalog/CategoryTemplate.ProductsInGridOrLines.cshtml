@@ -1,0 +1,109 @@
+@model CategoryModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Common
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Helpers
+
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+@inject CommonSettings commonSettings
+@inject IWorkContext workContext
+
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    NopHtml.AppendPageCssClassParts("html-category-page");
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var categoryUrl = (await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(categoryUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    var breadcrumbDelimiter = commonSettings.BreadcrumbDelimiter;
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+    var totalCount = Model.CatalogProductsModel.TotalItems > 0 ? Model.CatalogProductsModel.TotalItems : Model.CatalogProductsModel.Products.Count;
+}
+
+@section Breadcrumb
+{
+    @if (Model.DisplayCategoryBreadcrumb)
+    {
+        <div class="breadcrumb">
+            <ul>
+                <li>
+                    <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@T("Categories.Breadcrumb.Top")</a>
+                    <span class="delimiter">@breadcrumbDelimiter</span>
+                </li>
+                @foreach (var cat in Model.CategoryBreadcrumb)
+                {
+                    var isLastCategory = cat.Id == Model.Id;
+                    <li>
+                        @if (isLastCategory)
+                        {
+                            <strong class="current-item">@cat.Name</strong>
+                        }
+                        else
+                        {
+                            <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = cat.SeName }))">@cat.Name</a>
+                            <span class="delimiter">@breadcrumbDelimiter</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+}
+
+<div class="page category-page cv-category-page">
+    <section class="cv-cat-hero">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px;">
+            <span class="cv-eyebrow" style="margin:0;">
+                <span class="cv-pulse-dot" aria-hidden="true"></span>
+                @totalCount @(ar ? "سكربت جاهز للإنتاج" : "Production Scripts Available")
+            </span>
+            <a href="/ai-architect" class="cv-btn cv-btn-cyan" style="padding:8px 16px;font-size:13px;">
+                ✦ @(ar ? "اختر الأنسب بالذكاء الاصطناعي" : "Get AI Recommendation")
+            </a>
+        </div>
+        <h1>@Model.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div class="cv-cat-hero-desc">@Html.Raw(Model.Description)</div>
+        }
+
+        <div class="cv-cat-switch-pills">
+            <a href="/ecommerce-scripts" class="cv-tech-chip @(Model.SeName == "ecommerce-scripts" ? "is-active-chip" : "")">
+                @(ar ? "التجارة الإلكترونية" : "E-Commerce & Marketplaces")
+            </a>
+            <a href="/saas-dashboards" class="cv-tech-chip @(Model.SeName == "saas-dashboards" ? "is-active-chip" : "")">
+                @(ar ? "SaaS ولوحات التحكم" : "SaaS & Dashboards")
+            </a>
+            <a href="/booking-lms-portals" class="cv-tech-chip @(Model.SeName == "booking-lms-portals" ? "is-active-chip" : "")">
+                @(ar ? "الحجوزات والتعليم" : "Booking & LMS")
+            </a>
+            <a href="/corporate-landing-kits" class="cv-tech-chip @(Model.SeName == "corporate-landing-kits" ? "is-active-chip" : "")">
+                @(ar ? "الشركات وصفحات الهبوط" : "Corporate & Landing")
+            </a>
+            <a href="/scripts" class="cv-tech-chip">
+                @(ar ? "عرض كل الـ 60 سكربت" : "View All 60")
+            </a>
+        </div>
+    </section>
+
+    <div class="page-body">
+        @await Html.PartialAsync("_CatalogSelectors", Model.CatalogProductsModel)
+        <div class="products-container">
+            <div class="ajax-products-busy"></div>
+            <div class="products-wrapper">
+                @await Html.PartialAsync("_CatalogProducts", Model.CatalogProductsModel)
+            </div>
+        </div>
+    </div>
+</div>

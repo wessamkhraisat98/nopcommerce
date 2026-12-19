@@ -1,0 +1,42 @@
+@model CheckoutCompletedModel
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+    NopHtml.AddTitleParts(ar ? "تم تأكيد طلبك وتفعيل الترخيص" : "Order Confirmed & License Activated");
+    NopHtml.AppendPageCssClassParts("html-checkout-page");
+    NopHtml.AppendPageCssClassParts("html-order-completed-page");
+}
+
+<div class="page checkout-page order-completed-page">
+    <div class="cv-order-success-card">
+        <div class="cv-success-icon" aria-hidden="true">✓</div>
+        <span class="cv-match-badge" style="margin-bottom:14px;">
+            @(ar ? "تم تفعيل الترخيص الرقمي الفوري" : "Instant Digital License Activated")
+        </span>
+        <h1>@(ar ? "شكرًا لك! تم تأكيد طلبك بنجاح" : "Thank you! Your order is confirmed")</h1>
+        <p style="color:var(--cv-muted);max-width:540px;margin:0 auto 24px;font-size:15px;">
+            @(ar
+                ? "تم تسجيل طلبك وإصدار فاتورة الترخيص التجارية الرسمية الخاصة بك بصيغة PDF. يمكنك استعراض تفاصيل طلبك وتحميل الفاتورة مباشرة."
+                : "Your commercial source-code license order has been confirmed and your official CodeVault PDF invoice is ready to download.")
+        </p>
+
+        <div class="cv-order-num-pill">
+            <span>@(ar ? "رقم الطلب:" : "Order Number:")</span>
+            <strong>#@Model.CustomOrderNumber</strong>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px;">
+            <a href="@Url.RouteUrl(NopRouteNames.Standard.ORDER_DETAILS, new { orderID = Model.OrderId })" class="cv-btn cv-btn-primary">
+                @(ar ? "عرض تفاصيل الطلب والفاتورة" : "View Order & License Details")
+            </a>
+            <a href="/orderdetails/pdf/@Model.OrderId" class="cv-btn cv-btn-cyan">
+                @(ar ? "تحميل فاتورة PDF الرسمية" : "Download PDF Invoice")
+            </a>
+            <a href="/scripts" class="cv-btn cv-btn-ghost">
+                @(ar ? "تصفح المزيد من السكربتات" : "Browse More Scripts")
+            </a>
+        </div>
+    </div>
+</div>

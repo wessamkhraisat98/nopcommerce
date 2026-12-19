@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeVault — nopCommerce Project & AI Feature Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070B16;
+      --surface: #111A2E;
+      --surface-2: #16223C;
+      --border: rgba(148, 163, 184, 0.2);
+      --indigo: #6366F1;
+      --cyan: #22D3EE;
+      --emerald: #10B981;
+      --purple: #A855F7;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .deck {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.2), transparent 38%),
+                  radial-gradient(circle at 85% 85%, rgba(34, 211, 238, 0.14), transparent 36%),
+                  var(--bg);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 56px 72px 84px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 1260px;
+      margin: 0 auto;
+      animation: fadeIn 0.25s ease;
+    }
+    .slide.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(38px, 5vw, 62px);
+      line-height: 1.08;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 3.6vw, 42px);
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .grad {
+      background: linear-gradient(120deg, #818CF8 0%, #22D3EE 55%, #34D399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p.lead {
+      font-size: 19px;
+      line-height: 1.6;
+      color: #CBD5E1;
+      max-width: 820px;
+      margin-bottom: 28px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card.accent { border-color: rgba(99, 102, 241, 0.55); background: linear-gradient(135deg, rgba(99,102,241,0.14), var(--surface)); }
+    .card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; margin-bottom: 8px; color: #fff; }
+    .card p, .card li { font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+    .card ul { padding-left: 18px; margin-top: 8px; }
+    .kpi { font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: var(--cyan); display: block; margin-bottom: 4px; }
+    .mono { font-family: 'JetBrains Mono', monospace; color: var(--cyan); }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .flow-step {
+      background: #0B1222;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .flow-step span {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+    .controls {
+      height: 62px;
+      padding: 0 32px;
+      background: #050811;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .controls button {
+      background: var(--surface-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    .controls button:hover { border-color: var(--cyan); color: var(--cyan); }
+    .progress {
+      height: 3px;
+      background: linear-gradient(90deg, var(--indigo), var(--cyan));
+      transition: width 0.25s ease;
+    }
+    @media print {
+      body { height: auto; overflow: visible; }
+      .controls, .progress { display: none; }
+      .slide { position: static; display: flex !important; page-break-after: always; min-height: 100vh; }
+    }
+    @media (max-width: 960px) {
+      .slide {
+        padding: 36px 28px 84px;
+        overflow-y: auto;
+        justify-content: flex-start;
+      }
+      .grid-4, .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .slide { padding: 24px 18px 84px; }
+      .eyebrow { font-size: 11px; padding: 5px 11px; margin-bottom: 14px; }
+      h1 { font-size: 28px; margin-bottom: 14px; }
+      h2 { font-size: 22px; margin-bottom: 12px; }
+      p.lead { font-size: 15px; margin-bottom: 18px; }
+      .grid-4, .flow { grid-template-columns: 1fr; gap: 12px; }
+      .card { padding: 18px; }
+      .kpi { font-size: 32px; }
+      .controls {
+        height: auto;
+        min-height: 56px;
+        padding: 10px 14px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .controls > div:first-child { font-size: 11.5px !important; }
+      .controls > div:last-child { display: flex; gap: 6px !important; flex-wrap: nowrap; }
+      .controls button { padding: 7px 11px; font-size: 12px; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress" style="width: 12.5%;"></div>
+  <div class="deck">
+
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <div class="eyebrow">● NOPCOMMERCE 5.00.2 · .NET 10 · CODEVAULT AI ARCHITECT</div>
+      <h1><span class="grad">CodeVault</span> — Ready-Made Website Scripts Marketplace</h1>
+      <p class="lead">
+        A production-grade bilingual (English LTR &amp; Arabic RTL) E-Commerce marketplace for selling turnkey website scripts, SaaS boilerplates, and web portals — powered by a live <strong>AI Script Architect</strong>.
+      </p>
+      <div class="grid-4">
+        <div class="card"><span class="kpi">60</span><p>Ready-Made Digital Scripts</p></div>
+        <div class="card"><span class="kpi">4</span><p>Specialized Categories (15 each)</p></div>
+        <div class="card"><span class="kpi">3</span><p>Active Coupon Vouchers</p></div>
+        <div class="card"><span class="kpi">AI</span><p>Intelligent Architect &amp; Cart Coach</p></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="eyebrow">01 · BUSINESS IDEA &amp; VALUE PROPOSITION</div>
+      <h2>Why a Website Scripts Marketplace?</h2>
+      <p class="lead">Startups, agencies, and freelance developers spend months rebuilding authentication, checkout, dashboards, and booking engines from scratch.</p>
+      <div class="grid-3">
+        <div class="card accent">
+          <h3>Instant Time-to-Market</h3>
+          <p>Customers license audited, full source-code web applications (Next.js 15, ASP.NET Core 10, Laravel 12, Vue 3) and launch in hours.</p>
+        </div>
+        <div class="card">
+          <h3>Zero Physical Logistics</h3>
+          <p>Configured natively in nopCommerce as instant digital products (<span class="mono">IsShipEnabled = false</span>) with streamlined One Page Checkout and branded PDF license invoices.</p>
+        </div>
+        <div class="card">
+          <h3>Solving Choice Overload</h3>
+          <p>With 60 scripts across multiple stacks and price tiers, our integrated <strong>AI Script Architect</strong> matches each buyer's business idea to the exact right script.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="eyebrow">02 · CUSTOM THEME &amp; BRAND IDENTITY</div>
+      <h2>Bespoke <span class="grad">CodeVault</span> Dark Developer Theme</h2>
+      <p class="lead">Built completely from scratch in <span class="mono">Themes/CodeVault/</span> — zero default nopCommerce look.</p>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>Visual System &amp; Responsiveness</h3>
+          <ul>
+            <li>Dark Slate (<span class="mono">#070B16 / #111A2E</span>), Electric Indigo (<span class="mono">#6366F1</span>), and Cyan (<span class="mono">#22D3EE</span>) token architecture.</li>
+            <li>Custom <span class="mono">&lt;/&gt; CodeVault</span> brand mark, hero CLI terminal preview, and 60 bespoke 960×640 browser-mockup product images.</li>
+            <li>Responsive grid across Desktop, Tablet, and Mobile with collapsible navigation.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Full Bilingual EN (LTR) + AR (RTL)</h3>
+          <ul>
+            <li>Instant header language toggle switching between English (default) and Arabic RTL.</li>
+            <li>Localized categories, all 60 script titles &amp; descriptions, checkout notices, and bilingual PDF invoices.</li>
+            <li>Preserves <em>"Powered by nopCommerce"</em> footer attribution cleanly.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="eyebrow">03 · CATALOG STRUCTURE (60 PRODUCTS)</div>
+      <h2>4 Core Categories × 15 Curated Scripts</h2>
+      <div class="grid-2" style="margin-top: 12px;">
+        <div class="card" style="border-top: 3px solid #6366F1;">
+          <h3>1. E-Commerce &amp; Marketplaces (15)</h3>
+          <p>Multi-vendor platforms, headless luxury stores, hyperlocal grocery delivery, B2B wholesale portals, live auctions, and POD studios (<span class="mono">CV-EC-001 .. 015</span>).</p>
+        </div>
+        <div class="card" style="border-top: 3px solid #22D3EE;">
+          <h3>2. SaaS &amp; Admin Dashboards (15)</h3>
+          <p>Multi-tenant SaaS starter kits, CRM pipelines, FinTech MRR analytics, Kanban workspaces, HR Payroll, Cloud POS ERP &amp; Helpdesk (<span class="mono">CV-SA-001 .. 015</span>).</p>
+        </div>
+        <div class="card" style="border-top: 3px solid #10B981;">
+          <h3>3. Booking, LMS &amp; Service Portals (15)</h3>
+          <p>Video Academy LMS, Clinic Telemedicine, Hotel Booking engines, Real Estate map portals, Job ATS, and QR Event Ticketing (<span class="mono">CV-BL-001 .. 015</span>).</p>
+        </div>
+        <div class="card" style="border-top: 3px solid #A855F7;">
+          <h3>4. Corporate, Portfolio &amp; Landing Kits (15)</h3>
+          <p>AI Startup landing kits, Creative Agency portfolios, FinTech sites, Astro Architecture sites, MDX Developer Blogs &amp; Docs Portals (<span class="mono">CV-CL-001 .. 015</span>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="eyebrow">04 · CHECKOUT, VOUCHERS &amp; ADMIN PANEL</div>
+      <h2>Complete Store Operations &amp; Promotions</h2>
+      <div class="grid-3">
+        <div class="card accent">
+          <h3>Active Discount Vouchers</h3>
+          <ul>
+            <li><span class="mono">VAULT15</span> — 15% OFF order subtotal</li>
+            <li><span class="mono">DEV10</span> — $10 instant OFF subtotal</li>
+            <li><span class="mono">PRO25</span> — 25% OFF SaaS &amp; Dashboards category</li>
+          </ul>
+          <p style="margin-top:10px;">1-click copy chips on the homepage + instant validation in Shopping Cart.</p>
+        </div>
+        <div class="card">
+          <h3>Digital Checkout &amp; PDF Invoices</h3>
+          <ul>
+            <li>Guest &amp; Registered One Page Checkout.</li>
+            <li>Digital License Checkout (zero shipping complexity for instant downloads).</li>
+            <li>Custom branded <strong>CodeVault</strong> dark-slate PDF invoices generated per order.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>nopCommerce Admin Panel</h3>
+          <ul>
+            <li>Full CRUD for 60 scripts, 4 categories, pricing &amp; images.</li>
+            <li>Manage customers, orders, order statuses &amp; invoice PDFs.</li>
+            <li>Manage discount rules, coupon usage &amp; localization strings.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="eyebrow">05 · FUNCTIONAL AI INTEGRATION</div>
+      <h2><span class="grad">AI Script Architect</span> — Full-Funnel Buying Intelligence</h2>
+      <p class="lead">Not a static widget: a live ASP.NET Core controller (<span class="mono">CodeVaultController</span>) connecting structured AI reasoning directly to live <strong>SQL Server</strong> nopCommerce catalog and cart data.</p>
+      <div class="flow">
+        <div class="flow-step">
+          <span>STEP 01 · INPUT</span>
+          <h3>User Goal &amp; Filters</h3>
+          <p>Natural-language prompt (EN or AR), Single vs Stack Bundle mode, plus Max Budget ($), Category, and Tech Stack.</p>
+        </div>
+        <div class="flow-step">
+          <span>STEP 02 · LIVE DB</span>
+          <h3>SQL Catalog Retrieval</h3>
+          <p>Queries published nopCommerce products via <span class="mono">IProductService</span> enforcing live prices &amp; ACL.</p>
+        </div>
+        <div class="flow-step">
+          <span>STEP 03 · AI ENGINE</span>
+          <h3>Structured Stack Reasoning</h3>
+          <p>Evaluates shortlisted scripts to compute Match Scores, optimal vouchers, launch roadmaps &amp; Q&amp;A answers.</p>
+        </div>
+        <div class="flow-step">
+          <span>STEP 04 · ACTION</span>
+          <h3>Compare, Bundle &amp; Checkout</h3>
+          <p>Interactive cards with 1-Click Stack Bundle Add-to-Cart, PDP AI Q&amp;A, Cart Voucher Advisor &amp; Floating Copilot.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="eyebrow">06 · LIVE STOREFRONT &amp; ADMIN WALKTHROUGH</div>
+      <h2>Live Storefront &amp; Admin Walkthrough</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Customer Journey</h3>
+          <ul>
+            <li><strong>1. Homepage (<span class="mono">/</span>):</strong> Showcase Dark Developer theme, hero CLI, 4 categories, featured scripts &amp; toggle EN ↔ AR RTL.</li>
+            <li><strong>2. Browse (<span class="mono">/scripts</span>):</strong> Filter all 60 scripts live by category &amp; keyword; inspect technical specs and ask Product AI.</li>
+            <li><strong>3. AI Architect (<span class="mono">/ai-architect</span>):</strong> Enter a real idea, build Single picks or Stack Bundles, compare scripts, and add straight to cart.</li>
+            <li><strong>4. Cart &amp; Checkout:</strong> Apply Smart Cart Coach voucher recommendations, complete One Page Checkout, and view branded PDF invoices.</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>Administrator &amp; Security Highlights</h3>
+          <ul>
+            <li><strong>5. Admin Panel (<span class="mono">/admin</span>):</strong> Show all 60 products, 4 categories, active discounts, customers, and the newly placed order.</li>
+            <li><strong>Security Built-In:</strong> CSRF anti-forgery tokens on all AI POST endpoints, concurrency rate-limiting, input validation, and zero external key exposure.</li>
+            <li><strong>Resilience:</strong> Automatic deterministic catalog ranking ensures continuous availability under every load condition.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" style="text-align:center; align-items:center;">
+      <div class="eyebrow">✦ PROJECT COMPLETE &amp; VERIFIED</div>
+      <h1>Thank You — <span class="grad">CodeVault</span></h1>
+      <p class="lead" style="text-align:center;">
+        Ready-Made Website Scripts Marketplace on <strong>nopCommerce 5.00.2</strong> · 60 Scripts · 4 Categories · Bilingual EN/AR · Vouchers · Custom PDF Invoices · Intelligent AI Script Architect.
+      </p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+        <a href="http://localhost:5095" style="padding:12px 24px;border-radius:12px;background:var(--indigo);color:#fff;text-decoration:none;font-weight:700;">Open Storefront</a>
+        <a href="http://localhost:5095/ai-architect" style="padding:12px 24px;border-radius:12px;background:var(--surface-2);border:1px solid var(--cyan);color:var(--cyan);text-decoration:none;font-weight:700;">Launch AI Script Architect</a>
+        <a href="http://localhost:5095/admin" style="padding:12px 24px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);color:#fff;text-decoration:none;font-weight:700;">Open Admin Panel</a>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);">
+      &lt;/&gt; CodeVault Presentation &nbsp;·&nbsp; <span id="counter" style="color:var(--cyan);">1 / 8</span>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button type="button" id="prevBtn">← Previous</button>
+      <button type="button" id="nextBtn">Next →</button>
+      <button type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+    function show(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+      document.getElementById('progress').style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+    document.getElementById('prevBtn').onclick = () => show(current - 1);
+    document.getElementById('nextBtn').onclick = () => show(current + 1);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') show(current + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(current - 1);
+    });
+  </script>
+</body>
+</html>

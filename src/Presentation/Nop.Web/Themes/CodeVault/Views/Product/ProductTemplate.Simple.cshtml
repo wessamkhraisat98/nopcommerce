@@ -1,0 +1,203 @@
+@model ProductDetailsModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Helpers
+@using Nop.Services.Html
+
+@inject IHtmlFormatter htmlFormatter
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+@inject IWorkContext workContext
+
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    NopHtml.AppendPageCssClassParts("html-product-details-page");
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var productUrl = (await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(productUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+    var hasDeal = !string.IsNullOrEmpty(Model.ProductPrice.OldPrice);
+    var addToCartUrl = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_DETAILS, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart });
+    var addToWishlistUrl = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_DETAILS, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.Wishlist });
+}
+
+@section Breadcrumb
+{
+    @await Html.PartialAsync("_ProductBreadcrumb", Model.Breadcrumb)
+}
+
+<div class="page product-details-page cv-pdp">
+    <div class="page-body">
+        <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form">
+            <article data-productid="@Model.Id">
+                <div class="cv-pdp-grid">
+                    @* LEFT COLUMN: Preview Gallery + Full Technical Specs *@
+                    <div class="cv-pdp-main">
+                        <div class="cv-pdp-gallery">
+                            <img src="@Model.DefaultPictureModel.FullSizeImageUrl"
+                                 alt="@Model.DefaultPictureModel.AlternateText"
+                                 title="@Model.DefaultPictureModel.Title" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.FullDescription))
+                        {
+                            <section class="cv-pdp-specs">
+                                <div class="cv-pdp-specs-head">
+                                    <h2>@(ar ? "المواصفات التقنية والميزات الكاملة" : "Technical Architecture & Included Features")</h2>
+                                    <span class="cv-tech-chip">@(ar ? "كود مصدري كامل" : "100% Source Code")</span>
+                                </div>
+                                <div class="cv-pdp-prose">
+                                    @Html.Raw(Model.FullDescription)
+                                </div>
+                            </section>
+                        }
+
+                        @* Contextual Embedded AI Advisor for THIS exact script *@
+                        <section class="cv-pdp-ai-box" id="cv-pdp-ai" data-product-id="@Model.Id">
+                            <div class="cv-pdp-specs-head" style="margin-bottom:12px;">
+                                <div>
+                                    <span class="cv-section-kicker" style="margin-bottom:4px;">✦ CODEVAULT AI</span>
+                                    <h2 style="margin:0;font-size:19px;">@(ar ? "اسأل الذكاء الاصطناعي عن هذا السكربت" : "Ask AI About This Script")</h2>
+                                </div>
+                                <span class="cv-match-badge">@(ar ? "إجابات فورية مخصصة" : "Context-Aware Q&A")</span>
+                            </div>
+                            <p style="margin:0 0 14px;font-size:13.5px;color:var(--cv-muted);">
+                                @(ar
+                                    ? "اسأل أي سؤال حول الاستضافة، قاعدة البيانات، مدة التخصيص، التوافق مع مشروعك، أو أفضل خصم لهذا السكربت."
+                                    : "Ask anything about hosting stack, database setup, customization effort, business fit, or voucher savings for this script.")
+                            </p>
+                            <div class="cv-pdp-ai-presets">
+                                <button type="button" class="cv-tech-chip cv-pdp-qa-preset" style="cursor:pointer;"
+                                        data-q="@(ar ? "ما متطلبات الاستضافة وقاعدة البيانات لتشغيل هذا السكربت؟" : "What hosting and database setup do I need for this script?")">
+                                    @(ar ? "متطلبات الاستضافة والقاعدة" : "Hosting & DB requirements")
+                                </button>
+                                <button type="button" class="cv-tech-chip cv-pdp-qa-preset" style="cursor:pointer;"
+                                        data-q="@(ar ? "كم يستغرق تخصيص الهوية وإطلاق المشروع للإنتاج؟" : "How fast can a team customize and launch this to production?")">
+                                    @(ar ? "مدة التخصيص والإطلاق" : "Customization & launch time")
+                                </button>
+                                <button type="button" class="cv-tech-chip cv-pdp-qa-preset" style="cursor:pointer;"
+                                        data-q="@(ar ? "هل يناسب هذا السكربت مشروعًا ثنائي اللغة عربي وإنجليزي؟" : "Is this suitable for a commercial multi-language launch?")">
+                                    @(ar ? "الملاءمة لمشروعي واللغات" : "Business & language fit")
+                                </button>
+                                <button type="button" class="cv-tech-chip cv-pdp-qa-preset" style="cursor:pointer;"
+                                        data-q="@(ar ? "ما أفضل قسيمة خصم توفّر لي أكبر مبلغ على هذا السكربت؟" : "Which voucher saves me the most money on this script?")">
+                                    @(ar ? "أفضل قسيمة خصم" : "Best voucher savings")
+                                </button>
+                            </div>
+                            <div class="cv-pdp-qa-form">
+                                <input type="text" id="cv-pdp-qa-input" autocomplete="off"
+                                       placeholder="@(ar ? "اكتب سؤالك المحدد عن هذا السكربت..." : "Ask a specific question about this script...")" />
+                                <button type="button" class="cv-btn cv-btn-primary" id="cv-pdp-qa-btn" style="padding:9px 18px;font-size:13.5px;">
+                                    ✦ @(ar ? "اسأل الذكاء الاصطناعي" : "Ask AI")
+                                </button>
+                            </div>
+                            <div id="cv-pdp-qa-answer" class="cv-pdp-qa-reply" style="display:none;"></div>
+                        </section>
+
+                        @if (Model.ProductReviewOverview.AllowCustomerReviews)
+                        {
+                            <section class="cv-pdp-reviews">
+                                <div class="cv-pdp-reviews-row">
+                                    <div>
+                                        <h3 style="margin:0 0 4px;font-size:17px;">@(ar ? "تقييمات المطورين" : "Customer Reviews")</h3>
+                                        <span style="font-size:13px;color:var(--cv-muted);">
+                                            @(Model.ProductReviewOverview.TotalReviews == 0
+                                                ? (ar ? "لم تُضف مراجعات بعد لهذا السكربت." : "No reviews yet — be the first developer to share feedback.")
+                                                : string.Format(ar ? "{0} تقييم موثق" : "{0} verified developer reviews", Model.ProductReviewOverview.TotalReviews))
+                                        </span>
+                                    </div>
+                                    <a href="/productreviews/@Model.Id" class="cv-btn cv-btn-ghost" style="padding:8px 14px;font-size:13px;">
+                                        @(ar ? "أضف تقييمك" : "Write a Review")
+                                    </a>
+                                </div>
+                            </section>
+                        }
+                    </div>
+
+                    @* RIGHT COLUMN: Sticky Purchase & Commercial License Card *@
+                    <aside class="cv-pdp-sidebar">
+                        <div class="cv-pdp-buy-card">
+                            <div class="cv-pdp-meta-row">
+                                @if (!string.IsNullOrEmpty(Model.Sku))
+                                {
+                                    <span class="cv-tech-chip">SKU: @Model.Sku</span>
+                                }
+                                <span class="cv-match-badge">✓ @(ar ? "تسليم رقمي فوري" : "Instant Digital Delivery")</span>
+                            </div>
+
+                            <h1 class="cv-pdp-title">@Model.Name</h1>
+
+                            @if (!string.IsNullOrEmpty(Model.ShortDescription))
+                            {
+                                <p class="cv-pdp-short">@Html.Raw(Model.ShortDescription)</p>
+                            }
+
+                            <div class="cv-pdp-price-box">
+                                <div class="cv-pdp-price-line">
+                                    <span class="cv-pdp-price-now">@Model.ProductPrice.Price</span>
+                                    @if (hasDeal)
+                                    {
+                                        <span class="cv-pdp-price-old">@Model.ProductPrice.OldPrice</span>
+                                    }
+                                </div>
+                                <small>@(ar ? "دفعة واحدة · بدون اشتراكات شهرية" : "One-time commercial license · Zero recurring fees")</small>
+                            </div>
+
+                            <ul class="cv-pdp-checklist">
+                                <li>✓ @(ar ? "كود مصدري نظيف وكامل 100% بدون تشفير" : "100% clean, unobfuscated full source code")</li>
+                                <li>✓ @(ar ? "ترخيص تجاري رسمي وفاتورة PDF فورية" : "Official commercial license & PDF invoice")</li>
+                                <li>✓ @(ar ? "تحديثات مجانية وتوثيق كامل للتنصيب" : "Free updates & step-by-step setup docs")</li>
+                                <li>✓ @(ar ? "جاهز للإنتاج ومتجاوب على جميع الشاشات" : "Production-ready & fully responsive UI")</li>
+                            </ul>
+
+                            @if (!Model.AddToCart.DisableBuyButton)
+                            {
+                                <div class="cv-pdp-actions">
+                                    <input type="hidden" id="addtocart_@(Model.Id)_EnteredQuantity" name="addtocart_@(Model.Id).EnteredQuantity" value="1" />
+                                    <button type="button" id="add-to-cart-button-@Model.Id"
+                                            class="cv-btn cv-btn-primary cv-pdp-buy-btn"
+                                            data-productid="@Model.Id"
+                                            onclick="AjaxCart.addproducttocart_details('@addToCartUrl', '#product-details-form');return false;">
+                                        @(ar ? "أضف السكربت للسلة" : "Add Script to Cart")
+                                    </button>
+
+                                    @if (!Model.AddToCart.DisableWishlistButton)
+                                    {
+                                        <button type="button" id="add-to-wishlist-button-@Model.Id"
+                                                class="cv-btn cv-btn-ghost"
+                                                title="@(ar ? "أضف للمفضلة" : "Save to Wishlist")"
+                                                onclick="AjaxCart.addproducttocart_details('@addToWishlistUrl', '#product-details-form');return false;">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                                        </button>
+                                    }
+                                </div>
+                            }
+
+                            <div class="cv-pdp-voucher-tip">
+                                <span>⚡ @(ar ? "وفّر 15% عند الدفع باستخدام الكود:" : "Save 15% at checkout with voucher:")</span>
+                                <button type="button" class="cv-voucher-code-box" style="padding:4px 10px;font-size:12px;cursor:pointer;" data-copy-code="VAULT15">VAULT15</button>
+                            </div>
+
+                            <a href="/ai-architect?q=@Uri.EscapeDataString((ar ? "قارن هذا السكربت مع البدائل المناسبة: " : "Compare this script with similar alternatives: ") + Model.Name)"
+                               class="cv-btn cv-btn-cyan" style="width:100%;margin-top:12px;">
+                                ✦ @(ar ? "قارن هذا السكربت مع بدائل بالذكاء الاصطناعي" : "Compare Alternatives with AI")
+                            </a>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </form>
+    </div>
+</div>

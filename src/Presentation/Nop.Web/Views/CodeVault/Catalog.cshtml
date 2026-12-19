@@ -1,0 +1,73 @@
+@model IList<ProductOverviewModel>
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+    NopHtml.AddTitleParts(ar ? "جميع السكربتات الجاهزة (60)" : "All Ready-Made Scripts (60)");
+}
+
+<div class="page cv-catalog-page">
+    <div class="page-title" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+        <div>
+            <h1>@(ar ? "جميع سكربتات المواقع الجاهزة" : "All Ready-Made Website Scripts")</h1>
+            <p style="margin:6px 0 0;color:var(--cv-muted);">
+                @(ar ? $"تصفح {Model.Count} سكربتًا إنتاجيًا جاهزًا عبر 4 تصنيفات — مع تصفية فورية" : $"Explore {Model.Count} production website scripts across 4 categories — instant live filtering")
+            </p>
+        </div>
+        <a href="/ai-architect" class="cv-btn cv-btn-cyan">
+            ✦ @(ar ? "دع الذكاء الاصطناعي يختار لك" : "Let AI Pick For You")
+        </a>
+    </div>
+
+    <div class="product-selectors" style="margin-bottom:26px;">
+        <div id="cv-cat-pills">
+            <button type="button" class="cv-btn cv-btn-primary cv-filter-pill" data-sku-prefix="" style="padding:8px 14px;font-size:13px;">
+                @(ar ? "الكل (60)" : "All (60)")
+            </button>
+            <button type="button" class="cv-btn cv-btn-ghost cv-filter-pill" data-sku-prefix="CV-EC-" style="padding:8px 14px;font-size:13px;">
+                @(ar ? "التجارة الإلكترونية (15)" : "E-Commerce (15)")
+            </button>
+            <button type="button" class="cv-btn cv-btn-ghost cv-filter-pill" data-sku-prefix="CV-SA-" style="padding:8px 14px;font-size:13px;">
+                @(ar ? "SaaS ولوحات التحكم (15)" : "SaaS & Dashboards (15)")
+            </button>
+            <button type="button" class="cv-btn cv-btn-ghost cv-filter-pill" data-sku-prefix="CV-BL-" style="padding:8px 14px;font-size:13px;">
+                @(ar ? "الحجوزات والتعليم (15)" : "Booking & LMS (15)")
+            </button>
+            <button type="button" class="cv-btn cv-btn-ghost cv-filter-pill" data-sku-prefix="CV-CL-" style="padding:8px 14px;font-size:13px;">
+                @(ar ? "الشركات وصفحات الهبوط (15)" : "Corporate & Landing (15)")
+            </button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:260px;max-width:440px;">
+            <input type="text" id="cv-catalog-filter" style="flex:1;width:100%;"
+                   placeholder="@(ar ? "ابحث بالاسم أو الكود..." : "Search scripts...")" />
+            <span class="cv-tech-chip" style="white-space:nowrap;gap:4px;">
+                <span id="cv-catalog-count">@Model.Count</span><span>@(ar ? "سكربت" : "scripts")</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="item-grid" id="cv-all-scripts-grid">
+        @foreach (var product in Model)
+        {
+            <div class="item-box cv-filterable-item"
+                 data-sku="@product.Sku"
+                 data-search="@($"{product.Name} {product.Sku} {product.ShortDescription}".ToLowerInvariant())">
+                @await Html.PartialAsync("_ProductBox", product)
+            </div>
+        }
+    </div>
+
+    <div id="cv-catalog-empty" class="cv-empty-state" style="display:none;">
+        <div style="font-size:28px;margin-bottom:10px;color:var(--cv-dim);">⌕</div>
+        <h3 style="margin:0 0 8px;">@(ar ? "لم نجد سكربتات مطابقة لبحثك" : "No scripts matched your filter")</h3>
+        <p style="color:var(--cv-muted);margin:0 0 20px;font-size:14px;">
+            @(ar ? "جرّب كلمة بحث أخرى أو امسح التصفية، أو اطلب من المعماري الذكي ترشيح بديل مناسب." : "Try a different keyword, reset your filters, or ask our AI Script Architect to match your idea.")
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" id="cv-catalog-reset" class="cv-btn cv-btn-primary">@(ar ? "إعادة ضبط التصفية" : "Reset Filters")</button>
+            <a href="/ai-architect" class="cv-btn cv-btn-cyan">✦ @(ar ? "اسأل المعماري الذكي" : "Ask AI Script Architect")</a>
+        </div>
+    </div>
+</div>

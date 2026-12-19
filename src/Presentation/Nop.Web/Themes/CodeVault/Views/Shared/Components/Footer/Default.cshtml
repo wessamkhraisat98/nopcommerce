@@ -1,0 +1,69 @@
+@model FooterModel
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+}
+<footer class="cv-footer">
+    <div class="cv-footer-grid">
+        <div>
+            @await Component.InvokeAsync(typeof(LogoViewComponent))
+            <p style="color: var(--cv-muted); font-size: 14px; margin: 14px 0 18px; max-width: 340px;">
+                @(ar
+                    ? "متجر احترافي لبيع سكربتات المواقع الجاهزة وقوالب الإنتاج للشركات الناشئة والمطورين — بكود مصدري كامل وتراخيص تجارية فورية ومستشار ذكي لاختيار الحل الأمثل."
+                    : "The curated marketplace for production-ready website scripts, SaaS starter kits, and turnkey web portals — backed by instant commercial licensing and our intelligent AI Script Advisor.")
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="cv-tech-chip">@(ar ? "كود مصدري كامل" : "Full Source Code")</span>
+                <span class="cv-tech-chip">@(ar ? "ترخيص تجاري فوري" : "Commercial License")</span>
+                <span class="cv-tech-chip">@(ar ? "مستشار ذكي AI" : "AI Script Advisor")</span>
+            </div>
+        </div>
+
+        <div>
+            <h4>@(ar ? "التصنيفات" : "Categories")</h4>
+            <ul>
+                <li><a href="/ecommerce-scripts">@(ar ? "التجارة الإلكترونية والأسواق" : "E-Commerce & Marketplaces")</a></li>
+                <li><a href="/saas-dashboards">@(ar ? "سكربتات SaaS ولوحات التحكم" : "SaaS & Admin Dashboards")</a></li>
+                <li><a href="/booking-lms-portals">@(ar ? "الحجوزات والتعليم والخدمات" : "Booking, LMS & Service Portals")</a></li>
+                <li><a href="/corporate-landing-kits">@(ar ? "الشركات والمعارض وصفحات الهبوط" : "Corporate, Portfolio & Landing Kits")</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h4>@(ar ? "استكشف" : "Explore")</h4>
+            <ul>
+                <li><a href="/scripts">@(ar ? "تصفح جميع السكربتات (60)" : "Browse All 60 Scripts")</a></li>
+                <li><a href="/ai-architect">@(ar ? "المعماري الذكي للسكربتات" : "AI Script Architect")</a></li>
+                <li><a href="/about-us">@(ar ? "عن كود فولت" : "About CodeVault")</a></li>
+                <li><a href="/digital-licensing">@(ar ? "التسليم الرقمي والتراخيص" : "Digital Licensing")</a></li>
+                <li><a href="/codevault/sample-invoice" target="_blank">@(ar ? "معاينة فاتورة الترخيص PDF" : "License Invoice Format (PDF)")</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h4>@(ar ? "الحساب والدعم" : "Account & Legal")</h4>
+            <ul>
+                <li><a href="/customer/info">@(ar ? "ملفي الشخصي" : "My Account")</a></li>
+                <li><a href="/order/history">@(ar ? "طلباتي والتراخيص" : "Orders & Licenses")</a></li>
+                <li><a href="/cart">@(ar ? "سلة المشتريات" : "Shopping Cart")</a></li>
+                <li><a href="/wishlist">@(ar ? "قائمة المفضلة" : "Wishlist")</a></li>
+                <li><a href="/privacy-policy">@(ar ? "سياسة الخصوصية" : "Privacy Policy")</a></li>
+                <li><a href="/terms-of-use">@(ar ? "شروط الترخيص" : "License Terms")</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="cv-footer-bottom">
+        <div>
+            &copy; @DateTime.Now.Year @(ar ? "كود فولت — CodeVault Marketplace. جميع الحقوق محفوظة." : "CodeVault Marketplace. All rights reserved.")
+        </div>
+        @if (!Model.HidePoweredByNopCommerce)
+        {
+            <div>
+                Powered by <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+            </div>
+        }
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>

@@ -1,0 +1,450 @@
+@using Nop.Services.Localization
+@using Nop.Core
+@inject ILocalizationService localizationService
+@inject IStoreContext storeContext
+@inject IWorkContext workContext
+
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+    var store = await storeContext.GetCurrentStoreAsync();
+
+    var homepageTitle = await localizationService.GetLocalizedAsync(store, s => s.HomepageTitle);
+    if (!string.IsNullOrEmpty(homepageTitle))
+    {
+        NopHtml.AddTitleParts(homepageTitle);
+    }
+
+    var homepageDescription = await localizationService.GetLocalizedAsync(store, s => s.HomepageDescription);
+    if (!string.IsNullOrEmpty(homepageDescription))
+    {
+        NopHtml.AddMetaDescriptionParts(homepageDescription);
+    }
+
+    NopHtml.AppendPageCssClassParts("html-home-page");
+}
+
+<div class="page home-page">
+    <div class="page-body">
+        @* 1. ARCHITECTURAL EDITORIAL HERO — CALM, CONFIDENT, ZERO CLUTTER *@
+        <section class="cv-hero">
+            <div class="cv-hero-content">
+                <div class="cv-eyebrow">
+                    <span class="cv-pulse-dot" aria-hidden="true"></span>
+                    @(ar ? "60 سكربت إنتاجي جاهز · كود مصدري كامل" : "60 Audited Production Scripts · Full Source Code")
+                </div>
+                <h1>
+                    @if (ar)
+                    {
+                        <text>ابنِ موقعك الاحترافي في <span class="cv-gradient-text">ساعات بدل شهور.</span></text>
+                    }
+                    else
+                    {
+                        <text>Ship production websites in <span class="cv-gradient-text">hours, not months.</span></text>
+                    }
+                </h1>
+                <p class="cv-hero-lead">
+                    @(ar
+                        ? "مكتبة منتقاة من سكربتات التجارة الإلكترونية، ومنصات SaaS، وأنظمة الحجوزات والتعليم، ومواقع الشركات — بترخيص تجاري فوري ومستشار ذكي يرشدك للحل الأنسب."
+                        : "Turnkey website scripts for E-Commerce, multi-tenant SaaS, Booking & LMS portals, and startup sites — engineered with clean code, instant licensing, and an AI Script Architect.")
+                </p>
+
+                <div class="cv-hero-cta">
+                    <a href="/scripts" class="cv-btn cv-btn-primary">
+                        @(ar ? "استكشف 60 سكربت جاهز" : "Explore 60 Scripts")
+                    </a>
+                    <a href="/ai-architect" class="cv-btn cv-btn-cyan">
+                        ✦ @(ar ? "اختر سكربتك بالذكاء الاصطناعي" : "Ask AI Script Architect")
+                    </a>
+                </div>
+
+                <div class="cv-hero-metrics">
+                    <div class="cv-metric">
+                        <strong>60</strong>
+                        <span>@(ar ? "سكربت جاهز للإطلاق" : "Production Scripts")</span>
+                    </div>
+                    <div class="cv-metric">
+                        <strong>4</strong>
+                        <span>@(ar ? "قطاعات متخصصة" : "Engineering Verticals")</span>
+                    </div>
+                    <div class="cv-metric">
+                        <strong>100%</strong>
+                        <span>@(ar ? "ملكية الكود المصدري" : "Source Ownership")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cv-hero-visual">
+                <div class="cv-showcase-wrap">
+                    <div class="cv-showcase-card" id="cv-hero-showcase">
+                        <div class="cv-showcase-tabs" role="tablist">
+                            <button type="button" class="cv-showcase-tab is-active"
+                                    data-img="/Themes/CodeVault/Content/images/showcase/CV-EC-001.png?v=2"
+                                    data-title="@(ar ? "CartPulse Pro — سوق متعدد البائعين" : "CartPulse Pro — Multi-Vendor Marketplace")"
+                                    data-meta="Next.js 15 · Stripe Connect · $189.00"
+                                    data-url="/cartpulse-pro-multi-vendor-marketplace-cv-ec-001">
+                                @(ar ? "تجارة" : "E-Commerce")
+                            </button>
+                            <button type="button" class="cv-showcase-tab"
+                                    data-img="/Themes/CodeVault/Content/images/showcase/CV-SA-001.png?v=2"
+                                    data-title="@(ar ? "MetricForge — قالب SaaS متعدد المستأجرين" : "MetricForge — Multi-Tenant SaaS Starter Kit")"
+                                    data-meta="Next.js 15 · Prisma · Stripe · $199.00"
+                                    data-url="/metricforge-multi-tenant-saas-starter-kit-cv-sa-001">
+                                SaaS
+                            </button>
+                            <button type="button" class="cv-showcase-tab"
+                                    data-img="/Themes/CodeVault/Content/images/showcase/CV-BL-001.png?v=2"
+                                    data-title="@(ar ? "EduStream Pro — منصة أكاديمية ودورات فيديو" : "EduStream Pro — Online Academy & Video LMS")"
+                                    data-meta="Laravel 12 · Vue 3 · HLS · $169.00"
+                                    data-url="/edustream-pro-online-academy-video-lms-cv-bl-001">
+                                @(ar ? "تعليم LMS" : "Video LMS")
+                            </button>
+                            <button type="button" class="cv-showcase-tab"
+                                    data-img="/Themes/CodeVault/Content/images/showcase/CV-CL-001.png?v=2"
+                                    data-title="@(ar ? "NovaLaunch — قالب صفحات الهبوط للشركات" : "NovaLaunch — AI Startup & SaaS Landing Kit")"
+                                    data-meta="Next.js 15 · Tailwind · MDX · $69.00"
+                                    data-url="/novalaunch-ai-startup-saas-landing-kit-cv-cl-001">
+                                @(ar ? "شركات" : "Startup")
+                            </button>
+                        </div>
+                        <div class="cv-showcase-stage">
+                            <img id="cv-showcase-img"
+                                 src="/Themes/CodeVault/Content/images/showcase/CV-EC-001.png?v=2"
+                                 alt="CartPulse Pro — Multi-Vendor Marketplace" />
+                        </div>
+                        <div class="cv-showcase-bar">
+                            <div>
+                                <strong id="cv-showcase-title">@(ar ? "CartPulse Pro — سوق متعدد البائعين" : "CartPulse Pro — Multi-Vendor Marketplace")</strong>
+                                <small id="cv-showcase-meta">Next.js 15 · Stripe Connect · $189.00</small>
+                            </div>
+                            <a id="cv-showcase-link" href="/cartpulse-pro-multi-vendor-marketplace-cv-ec-001"
+                               class="cv-btn cv-btn-primary" style="padding:7px 14px;font-size:12.5px;">
+                                @(ar ? "التفاصيل" : "Inspect →")
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 2. QUIET MODERN FRAMEWORK STRIP *@
+        <div class="cv-stack-strip" aria-label="@(ar ? "التقنيات المدعومة" : "Supported frameworks")">
+            <span class="cv-stack-strip-label">@(ar ? "تقنيات حديثة:" : "Built with:")</span>
+            <a href="/search?q=Next.js&advs=true&sid=true" class="cv-stack-pill">Next.js 15</a>
+            <a href="/search?q=ASP.NET&advs=true&sid=true" class="cv-stack-pill">ASP.NET Core 10</a>
+            <a href="/search?q=Laravel&advs=true&sid=true" class="cv-stack-pill">Laravel 12</a>
+            <a href="/search?q=React&advs=true&sid=true" class="cv-stack-pill">React 19</a>
+            <a href="/search?q=Vue&advs=true&sid=true" class="cv-stack-pill">Vue 3 / Nuxt</a>
+            <a href="/search?q=Astro&advs=true&sid=true" class="cv-stack-pill">Astro 5</a>
+            <a href="/search?q=Tailwind&advs=true&sid=true" class="cv-stack-pill">Tailwind CSS</a>
+            <a href="/search?q=Stripe&advs=true&sid=true" class="cv-stack-pill">Stripe</a>
+        </div>
+
+        @* 3. FOUR CURATED VERTICALS *@
+        <section class="cv-section cv-reveal">
+            <div class="cv-section-head">
+                <div>
+                    <span class="cv-section-kicker">@(ar ? "01 · التصنيفات" : "01 · VERTICALS")</span>
+                    <h2>@(ar ? "استكشف حسب نوع المشروع" : "Explore by Engineering Vertical")</h2>
+                    <p>@(ar ? "أربع مجموعات متخصصة تضم 15 سكربتًا جاهزًا في كل تصنيف" : "Four dedicated categories with 15 curated scripts in every vertical")</p>
+                </div>
+                <a href="/scripts" class="cv-btn cv-btn-ghost">@(ar ? "كل السكربتات (60)" : "View All 60 →")</a>
+            </div>
+            <div class="cv-cat-grid">
+                <a href="/ecommerce-scripts" class="cv-cat-card">
+                    <div class="cv-cat-visual">
+                        <img src="/Themes/CodeVault/Content/images/showcase/CV-EC-002.png?v=3" alt="E-Commerce Scripts" loading="lazy" />
+                    </div>
+                    <div class="cv-cat-body">
+                        <span class="cv-cat-pill-inline">15 @(ar ? "سكربت" : "Scripts")</span>
+                        <h3>@(ar ? "التجارة الإلكترونية والأسواق" : "E-Commerce & Marketplaces")</h3>
+                        <p>@(ar ? "أسواق متعددة البائعين، متاجر أزياء، بوابات جملة B2B، مزادات، ومنصات توصيل." : "Multi-vendor marketplaces, headless storefronts, B2B portals & live auctions.")</p>
+                        <div class="cv-cat-meta">
+                            <span>Next.js · Laravel · .NET</span>
+                            <span>@(ar ? "استكشف ←" : "Browse →")</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="/saas-dashboards" class="cv-cat-card">
+                    <div class="cv-cat-visual">
+                        <img src="/Themes/CodeVault/Content/images/showcase/CV-SA-002.png?v=3" alt="SaaS & Admin Dashboards" loading="lazy" />
+                    </div>
+                    <div class="cv-cat-body">
+                        <span class="cv-cat-pill-inline">15 @(ar ? "سكربت" : "Scripts")</span>
+                        <h3>@(ar ? "سكربتات SaaS ولوحات التحكم" : "SaaS & Admin Dashboards")</h3>
+                        <p>@(ar ? "قوالب SaaS متعددة المستأجرين، CRM، تحليلات مالية، موارد بشرية، ونقاط بيع سحابية." : "Multi-tenant SaaS kits, CRM pipelines, FinTech MRR hubs & cloud ERPs.")</p>
+                        <div class="cv-cat-meta">
+                            <span>TypeScript · Prisma · SQL</span>
+                            <span>@(ar ? "استكشف ←" : "Browse →")</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="/booking-lms-portals" class="cv-cat-card">
+                    <div class="cv-cat-visual">
+                        <img src="/Themes/CodeVault/Content/images/showcase/CV-BL-003.png?v=3" alt="Booking, LMS & Service Portals" loading="lazy" />
+                    </div>
+                    <div class="cv-cat-body">
+                        <span class="cv-cat-pill-inline">15 @(ar ? "سكربت" : "Scripts")</span>
+                        <h3>@(ar ? "الحجوزات والتعليم والخدمات" : "Booking, LMS & Service Portals")</h3>
+                        <p>@(ar ? "أكاديميات فيديو LMS، حجز العيادات والفنادق، عقارات بالخريطة، وبوابات توظيف." : "Video course LMS, clinic telemedicine, hotel booking & real estate maps.")</p>
+                        <div class="cv-cat-meta">
+                            <span>HLS · WebRTC · Maps</span>
+                            <span>@(ar ? "استكشف ←" : "Browse →")</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="/corporate-landing-kits" class="cv-cat-card">
+                    <div class="cv-cat-visual">
+                        <img src="/Themes/CodeVault/Content/images/showcase/CV-CL-002.png?v=3" alt="Corporate, Portfolio & Landing Kits" loading="lazy" />
+                    </div>
+                    <div class="cv-cat-body">
+                        <span class="cv-cat-pill-inline">15 @(ar ? "سكربت" : "Scripts")</span>
+                        <h3>@(ar ? "الشركات والمعارض وصفحات الهبوط" : "Corporate, Portfolio & Landing Kits")</h3>
+                        <p>@(ar ? "صفحات هبوط للشركات الناشئة، معارض وكالات إبداعية، بوابات توثيق، ومواقع مؤسسات." : "High-converting startup kits, agency portfolios, API docs & enterprise sites.")</p>
+                        <div class="cv-cat-meta">
+                            <span>Astro 5 · MDX · SEO</span>
+                            <span>@(ar ? "استكشف ←" : "Browse →")</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        @* 4. FEATURED PRODUCTION SCRIPTS *@
+        <section class="cv-section cv-reveal">
+            <span class="cv-section-kicker">@(ar ? "02 · مختارات المحررين" : "02 · CURATED RELEASES")</span>
+            @await Component.InvokeAsync(typeof(HomepageProductsViewComponent))
+        </section>
+
+        @* 5. REFINED LAUNCH VOUCHERS *@
+        <section class="cv-section cv-reveal" aria-label="@(ar ? "قسائم الخصم الفعالة" : "Active Discount Vouchers")">
+            <div class="cv-section-head">
+                <div>
+                    <span class="cv-section-kicker">@(ar ? "03 · عروض الإطلاق" : "03 · ACTIVE VOUCHERS")</span>
+                    <h2>@(ar ? "وفّر فورًا عند الدفع" : "Save Instantly at Checkout")</h2>
+                    <p>@(ar ? "انقر على أي قسيمة لنسخ الكود وتطبيقه مباشرة في السلة" : "Click any voucher card to copy the code and apply it in your cart")</p>
+                </div>
+            </div>
+            <div class="cv-voucher-grid">
+                <button type="button" class="cv-voucher-ticket" data-copy-code="VAULT15">
+                    <div>
+                        <strong>@(ar ? "خصم 15% على كامل السلة" : "15% OFF Entire Order")</strong>
+                        <span>@(ar ? "صالح لجميع السكربتات · انقر للنسخ" : "Valid on all 60 scripts · Click to copy")</span>
+                    </div>
+                    <span class="cv-voucher-code-box">VAULT15</span>
+                </button>
+
+                <button type="button" class="cv-voucher-ticket" data-copy-code="DEV10">
+                    <div>
+                        <strong>@(ar ? "خصم فوري $10 على طلبك" : "$10 Instant Order Discount")</strong>
+                        <span>@(ar ? "بدون حد أدنى · انقر للنسخ" : "No minimum spend · Click to copy")</span>
+                    </div>
+                    <span class="cv-voucher-code-box">DEV10</span>
+                </button>
+
+                <button type="button" class="cv-voucher-ticket" data-copy-code="PRO25">
+                    <div>
+                        <strong>@(ar ? "خصم 25% لسكربتات SaaS" : "25% OFF SaaS & Dashboards")</strong>
+                        <span>@(ar ? "حصري لتصنيف SaaS · انقر للنسخ" : "Exclusive to SaaS kits · Click to copy")</span>
+                    </div>
+                    <span class="cv-voucher-code-box">PRO25</span>
+                </button>
+            </div>
+        </section>
+
+        @* 6. EDITORIAL AI ARCHITECT SPOTLIGHT *@
+        <section class="cv-ai-spotlight cv-reveal">
+            <div>
+                <div class="cv-eyebrow" style="margin-bottom:16px;">
+                    <span class="cv-pulse-dot" aria-hidden="true"></span>
+                    @(ar ? "المستشار الذكي · CODEVAULT AI" : "SMART ADVISOR · CODEVAULT AI")
+                </div>
+                <h2 style="font-size:clamp(26px,3vw,34px);margin:0 0 12px;">
+                    @(ar ? "صف فكرة مشروعك ودع الذكاء الاصطناعي يختار لك الأنسب" : "Describe your project idea and let AI shortlist the best fit")
+                </h2>
+                <p style="color:var(--cv-muted);margin:0;font-size:15px;">
+                    @(ar
+                        ? "احصل على توصيات مخصصة حسب الميزانية والتقنية، مع نسبة توافق وخارطة إطلاق ومقارنة تقنية فورية بين أفضل السكربتات."
+                        : "Get tailored script recommendations by budget and tech stack — complete with match scores, a 3-step launch roadmap, and side-by-side comparisons.")
+                </p>
+
+                <form class="cv-ai-inline-form" method="get" action="/ai-architect">
+                    <input type="text" name="q" autocomplete="off"
+                           placeholder="@(ar ? "مثال: منصة دورات فيديو مع شهادات تحت 180$..." : "e.g. Launch a multi-vendor store with Stripe under $200...")" />
+                    <button type="submit" class="cv-btn cv-btn-primary">
+                        ✦ @(ar ? "اسأل الذكاء الاصطناعي" : "Ask AI")
+                    </button>
+                </form>
+            </div>
+
+            <div class="cv-ai-prompts">
+                <a class="cv-prompt-pill" href="/ai-architect?q=@Uri.EscapeDataString(ar ? "أريد إطلاق سوق متعدد البائعين بـ Next.js تحت 200 دولار" : "I want to launch a multi-vendor marketplace with Stripe under $200")">
+                    <span>@(ar ? "«سوق متعدد البائعين بـ Next.js تحت 200$»" : "\"Multi-vendor marketplace with Stripe under $200\"")</span>
+                    <span>→</span>
+                </a>
+                <a class="cv-prompt-pill" href="/ai-architect?q=@Uri.EscapeDataString(ar ? "بناء أكاديمية دورات فيديو واختبارات وشهادات باستخدام Laravel" : "Build an online video academy LMS with certificates in Laravel")">
+                    <span>@(ar ? "«أكاديمية دورات فيديو وشهادات بـ Laravel»" : "\"Online video academy LMS with certificates in Laravel\"")</span>
+                    <span>→</span>
+                </a>
+                <a class="cv-prompt-pill" href="/ai-architect?q=@Uri.EscapeDataString(ar ? "نظام حجز عيادات وأطباء واستشارات عن بُعد بـ ASP.NET Core" : "Clinic doctor booking and telemedicine portal in ASP.NET Core")">
+                    <span>@(ar ? "«بوابة حجز عيادات واستشارات فيديو بـ ASP.NET Core»" : "\"Clinic appointment & telemedicine portal in ASP.NET Core\"")</span>
+                    <span>→</span>
+                </a>
+                <a class="cv-prompt-pill" href="/ai-architect?q=@Uri.EscapeDataString(ar ? "قالب SaaS متعدد المستأجرين مع فوترة واشتراكات" : "Multi-tenant SaaS starter kit with subscriptions and analytics")">
+                    <span>@(ar ? "«قالب SaaS متعدد المستأجرين مع فوترة وتحليلات»" : "\"Multi-tenant SaaS starter kit with subscriptions & analytics\"")</span>
+                    <span>→</span>
+                </a>
+            </div>
+        </section>
+
+        @* 7. WORKFLOW & ENGINEERING STANDARDS *@
+        <section class="cv-section cv-reveal">
+            <div class="cv-section-head">
+                <div>
+                    <span class="cv-section-kicker">@(ar ? "04 · آلية العمل" : "04 · HOW IT WORKS")</span>
+                    <h2>@(ar ? "من الفكرة إلى الإطلاق في 3 خطوات" : "From Concept to Production in 3 Steps")</h2>
+                </div>
+            </div>
+            <div class="cv-steps-grid">
+                <div class="cv-step-card">
+                    <span class="cv-step-num">01</span>
+                    <h3>@(ar ? "اكتشف أو استشر الذكاء الاصطناعي" : "Discover or Consult AI")</h3>
+                    <p>@(ar ? "تصفح 60 سكربتًا حسب القطاع والتقنية، أو دع المعماري الذكي يقارن ويرشّح لك الخيار الأنسب." : "Filter 60 scripts by vertical and stack, or ask AI Script Architect to compare the top matches.")</p>
+                </div>
+                <div class="cv-step-card">
+                    <span class="cv-step-num">02</span>
+                    <h3>@(ar ? "ترخيص فوري وفاتورة PDF" : "Instant Commercial License")</h3>
+                    <p>@(ar ? "طبّق قسيمة الخصم وأكمل الطلب في ثوانٍ لتحصل على ترخيصك وفاتورة PDF الرسمية وكامل الكود." : "Apply your voucher, complete streamlined digital checkout, and receive your license invoice & source.")</p>
+                </div>
+                <div class="cv-step-card">
+                    <span class="cv-step-num">03</span>
+                    <h3>@(ar ? "خصّص الهوية وانطلق" : "Customize & Launch")</h3>
+                    <p>@(ar ? "عدّل الهوية والألوان واربط قاعدة البيانات وانشر موقعك على خادمك بملكية كاملة للكود." : "Configure brand tokens, connect your database, and deploy straight to production with full ownership.")</p>
+                </div>
+            </div>
+
+            <div class="cv-trust-grid">
+                <div class="cv-trust-card">
+                    <strong>@(ar ? "كود مصدري نظيف 100%" : "100% Unobfuscated Source")</strong>
+                    <p>@(ar ? "بنية هندسية واضحة وقابلة للتوسع والتخصيص الكامل." : "Modular repositories with zero lock-in or obfuscation.")</p>
+                </div>
+                <div class="cv-trust-card">
+                    <strong>@(ar ? "ترخيص تجاري رسمي" : "Clear Commercial Licensing")</strong>
+                    <p>@(ar ? "باقات قياسية وممتدة وللوكالات مع فاتورة PDF موثقة." : "Standard, Extended & Agency licenses with PDF invoices.")</p>
+                </div>
+                <div class="cv-trust-card">
+                    <strong>@(ar ? "ثنائي اللغة RTL / LTR" : "Bilingual & Responsive")</strong>
+                    <p>@(ar ? "تجربة متقنة على الحاسوب والجوال بالعربية والإنجليزية." : "Precision crafted across desktop, mobile, EN & AR RTL.")</p>
+                </div>
+                <div class="cv-trust-card">
+                    <strong>@(ar ? "مستشار ذكي متاح دائمًا" : "Always-On AI Advisor")</strong>
+                    <p>@(ar ? "توصيات ذكية ومقارنات فورية لمساعدتك في كل خطوة." : "Instant architectural picks & comparisons on every page.")</p>
+                </div>
+            </div>
+        </section>
+
+        @* 8. INTERACTIVE BUILD-VS-BUY SAVINGS CALCULATOR *@
+        <section class="cv-section cv-reveal">
+            <div class="cv-roi-card" id="cv-roi-calc">
+                <div>
+                    <span class="cv-section-kicker">@(ar ? "05 · حاسبة التوفير" : "05 · BUILD VS. BUY CALCULATOR")</span>
+                    <h2 style="font-size:clamp(24px,3vw,32px);margin:0 0 10px;">
+                        @(ar ? "احسب كم توفر من الوقت والميزانية" : "Calculate how much time & budget you save")
+                    </h2>
+                    <p style="color:var(--cv-muted);margin:0 0 22px;font-size:14.5px;">
+                        @(ar
+                            ? "اختر نوع المشروع ومعدل تكلفة ساعة التطوير لترى الفرق الفوري بين البناء من الصفر والانطلاق بسكربت جاهز من كود فولت."
+                            : "Select your project type and engineering hourly rate to compare building from scratch against launching with a production CodeVault script.")
+                    </p>
+
+                    <div class="cv-roi-types" role="radiogroup" aria-label="Project Type">
+                        <button type="button" class="cv-roi-type is-active" data-hours="340" data-price="189" data-url="/ecommerce-scripts">
+                            @(ar ? "سوق متعدد البائعين" : "Marketplace")
+                        </button>
+                        <button type="button" class="cv-roi-type" data-hours="420" data-price="199" data-url="/saas-dashboards">
+                            @(ar ? "منصة SaaS" : "Multi-Tenant SaaS")
+                        </button>
+                        <button type="button" class="cv-roi-type" data-hours="290" data-price="169" data-url="/booking-lms-portals">
+                            @(ar ? "أكاديمية / حجوزات" : "LMS / Booking")
+                        </button>
+                        <button type="button" class="cv-roi-type" data-hours="95" data-price="69" data-url="/corporate-landing-kits">
+                            @(ar ? "موقع شركة / هبوط" : "Startup Site")
+                        </button>
+                    </div>
+
+                    <div class="cv-roi-slider-row">
+                        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+                            <span style="color:var(--cv-muted);">@(ar ? "تكلفة ساعة التطوير:" : "Engineering hourly rate:")</span>
+                            <strong id="cv-roi-rate-label" style="font-family:var(--cv-font-mono);color:#FAFAFA;">$60 / hr</strong>
+                        </div>
+                        <input type="range" id="cv-roi-rate" min="25" max="150" step="5" value="60" style="width:100%;" />
+                    </div>
+                </div>
+
+                <div class="cv-roi-output">
+                    <div class="cv-roi-row">
+                        <span>@(ar ? "تكلفة البناء من الصفر" : "Custom build from scratch")</span>
+                        <strong id="cv-roi-custom" style="text-decoration:line-through;color:#94A3B8;">$20,400</strong>
+                    </div>
+                    <div class="cv-roi-row">
+                        <span>@(ar ? "سكربت CodeVault الجاهز" : "CodeVault turnkey script")</span>
+                        <strong id="cv-roi-cv" style="color:var(--cv-accent-bright);">$189</strong>
+                    </div>
+                    <div class="cv-roi-highlight">
+                        <small>@(ar ? "إجمالي التوفير الفوري" : "ESTIMATED NET SAVINGS")</small>
+                        <strong id="cv-roi-savings">$20,211</strong>
+                        <span id="cv-roi-weeks">@(ar ? "توفير ~340 ساعة تطوير (8.5 أسابيع عمل)" : "Saves ~340 engineering hours (8.5 dev weeks)")</span>
+                    </div>
+                    <a id="cv-roi-cta" href="/ecommerce-scripts" class="cv-btn cv-btn-primary" style="width:100%;margin-top:14px;">
+                        @(ar ? "تصفح سكربتات هذا القطاع ←" : "Browse Matching Scripts →")
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        @* 9. INTERACTIVE FAQ ACCORDION *@
+        <section class="cv-section cv-reveal">
+            <div class="cv-section-head">
+                <div>
+                    <span class="cv-section-kicker">@(ar ? "06 · الأسئلة الشائعة" : "06 · FAQ")</span>
+                    <h2>@(ar ? "إجابات واضحة قبل الشراء" : "Frequently Asked Questions")</h2>
+                </div>
+            </div>
+            <div class="cv-faq-list">
+                <details class="cv-faq-item" open>
+                    <summary>@(ar ? "ما الذي يشمله شراء أي سكربت من كود فولت؟" : "What is included when I purchase a CodeVault script?")</summary>
+                    <p>@(ar ? "تحصل على الكود المصدري الكامل والنظيف 100% دون أي تشفير، وهيكلة قاعدة البيانات، وتوثيق التنصيب والتشغيل، وترخيص تجاري رسمي وفاتورة PDF فورية." : "Every script includes 100% unobfuscated full source code, database schema and migrations, setup documentation, a commercial license, and an official PDF invoice.")</p>
+                </details>
+                <details class="cv-faq-item">
+                    <summary>@(ar ? "هل يمكنني تعديل الكود واستخدامه لمشاريع تجارية أو لعملائي؟" : "Can I customize the code and deploy it for commercial or client projects?")</summary>
+                    <p>@(ar ? "نعم بكل تأكيد. جميع التراخيص التجارية تتيح لك تعديل العلامة التجارية والألوان والميزات ونشر الموقع على خوادمك أو السحابة بدون أي عمولات مستقبلية." : "Yes. Commercial licenses grant full freedom to rebrand, extend features, and host on your own cloud infrastructure with zero recurring royalties.")</p>
+                </details>
+                <details class="cv-faq-item">
+                    <summary>@(ar ? "كيف يساعدني المعماري الذكي AI Script Architect؟" : "How does the AI Script Architect help me choose?")</summary>
+                    <p>@(ar ? "صف فكرة مشروعك وميزانيتك وتقنيتك المفضلة بالعربية أو الإنجليزية، وسيقوم المعماري الذكي بترشيح أفضل السكربتات المتطابقة مع نسبة التوافق، وخارطة إطلاق، ومقارنة مباشرة بين أفضل خيارين." : "Describe your project goal, budget, and preferred stack in English or Arabic — our AI Architect ranks matching scripts with compatibility scores, a 3-step launch plan, and head-to-head comparisons.")</p>
+                </details>
+                <details class="cv-faq-item">
+                    <summary>@(ar ? "كيف أطبّق قسائم الخصم VAULT15 وDEV10 وPRO25؟" : "How do I apply discount vouchers like VAULT15, DEV10, or PRO25?")</summary>
+                    <p>@(ar ? "أضف أي سكربت إلى السلة، ثم افتح صفحة السلة وأدخل كود الخصم في خانة Discount Code واضغط Apply ليتم احتساب الخصم تلقائيًا قبل إتمام الطلب." : "Add any script to your cart, open the Shopping Cart page, enter VAULT15 (15% off), DEV10 ($10 off), or PRO25 (25% off SaaS scripts) into the Discount Code field, and click Apply.")</p>
+                </details>
+            </div>
+        </section>
+
+        @* 10. FINAL CTA *@
+        <section class="cv-final-cta cv-reveal">
+            <h2>@(ar ? "جاهز لإطلاق موقعك القادم اليوم؟" : "Ready to ship your next website?")</h2>
+            <p>
+                @(ar
+                    ? "استخدم كود VAULT15 عند الدفع للحصول على خصم 15% فوري على أي سكربت من مكتبة كود فولت."
+                    : "Apply voucher VAULT15 at checkout for an instant 15% discount across our 60 production scripts.")
+            </p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="/scripts" class="cv-btn cv-btn-primary">@(ar ? "تصفح الـ 60 سكربت" : "Browse All 60 Scripts")</a>
+                <a href="/ai-architect" class="cv-btn cv-btn-cyan">✦ @(ar ? "جرّب المعماري الذكي" : "Launch AI Architect")</a>
+            </div>
+        </section>
+    </div>
+</div>

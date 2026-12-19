@@ -1,0 +1,13 @@
+@model LogoModel
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    var rtl = (await workContext.GetWorkingLanguageAsync()).Rtl;
+}
+<a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)" class="cv-brand" aria-label="CodeVault">
+    <span class="cv-brand-mark" aria-hidden="true">&lt;/&gt;</span>
+    <span class="cv-brand-text">
+        <span class="cv-brand-name">@(rtl ? "كود فولت" : "CodeVault")</span>
+        <span class="cv-brand-sub">@(rtl ? "متجر السكربتات الجاهزة" : "SCRIPTS MARKETPLACE")</span>
+    </span>
+</a>

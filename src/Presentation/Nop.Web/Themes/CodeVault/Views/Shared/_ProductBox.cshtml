@@ -1,0 +1,71 @@
+@model ProductOverviewModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+
+@inject IWorkContext workContext
+
+@{
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+    var productUrl = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName });
+    var addtocartlink = Model.ProductPrice.ForceRedirectionAfterAddingToCart
+        ? Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart, quantity = 1, forceredirection = true })
+        : Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart, quantity = 1 });
+    var addtowishlistlink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.Wishlist, quantity = 1 });
+    var picture = Model.PictureModels.FirstOrDefault();
+    var hasDeal = !string.IsNullOrEmpty(Model.ProductPrice.OldPrice);
+}
+<article class="cv-script-card product-item" data-productid="@Model.Id">
+    <a class="cv-script-thumb" href="@productUrl" title="@Model.Name">
+        @if (picture is not null)
+        {
+            <img alt="@picture.AlternateText" src="@picture.ImageUrl" title="@picture.Title" loading="lazy" />
+        }
+    </a>
+    <div class="cv-script-body">
+        <div class="cv-card-meta-row">
+            @if (!string.IsNullOrEmpty(Model.Sku))
+            {
+                <span class="cv-card-sku">@Model.Sku</span>
+            }
+            @if (hasDeal)
+            {
+                <span class="cv-card-offer">@(ar ? "عرض خاص" : "SPECIAL OFFER")</span>
+            }
+        </div>
+        <h3 class="cv-script-title">
+            <a href="@productUrl">@Model.Name</a>
+        </h3>
+        <div class="cv-script-desc">@Html.Raw(Model.ShortDescription)</div>
+        <div class="cv-script-footer">
+            <div class="cv-price-group">
+                <span class="cv-price-now">@Model.ProductPrice.Price</span>
+                @if (hasDeal)
+                {
+                    <span class="cv-price-old">@Model.ProductPrice.OldPrice</span>
+                }
+            </div>
+            <div class="cv-card-actions">
+                <button type="button" class="cv-btn-icon" data-quickview-id="@Model.Id"
+                        title="@(ar ? "معاينة سريعة" : "Quick Preview")" aria-label="@(ar ? "معاينة سريعة" : "Quick Preview")">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                @if (!Model.ProductPrice.DisableWishlistButton)
+                {
+                    <button type="button" class="cv-btn-icon" title="@(ar ? "أضف للمفضلة" : "Add to wishlist")" aria-label="@(ar ? "أضف للمفضلة" : "Add to wishlist")"
+                            onclick="AjaxCart.addproducttocart_catalog('@addtowishlistlink');return false;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                    </button>
+                }
+                @if (!Model.ProductPrice.DisableBuyButton)
+                {
+                    <button type="button" class="cv-btn-cart"
+                            onclick="AjaxCart.addproducttocart_catalog('@addtocartlink');return false;">
+                        @(ar ? "أضف للسلة" : "Add to Cart")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</article>

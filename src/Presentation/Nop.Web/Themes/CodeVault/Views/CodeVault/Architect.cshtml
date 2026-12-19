@@ -1,0 +1,146 @@
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    Layout = "_ColumnsOne";
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+    NopHtml.AddTitleParts(ar ? "المعماري الذكي للسكربتات" : "AI Script Architect");
+    var initialQuery = Context.Request.Query["q"].ToString();
+}
+
+<div class="page cv-ai-page" id="cv-ai-page" data-initial-query="@initialQuery">
+    <section class="cv-ai-hero">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;">
+            <span class="cv-eyebrow" style="margin:0;">✦ @(ar ? "المستشار الذكي · CODEVAULT" : "CODEVAULT AI ADVISOR")</span>
+            <span class="cv-ai-status" id="cv-ai-status-badge">
+                <span class="cv-pulse-dot" style="width:8px;height:8px;"></span>
+                <span id="cv-ai-status-text">@(ar ? "المستشار الذكي متصل وجاهز" : "CodeVault AI Online & Ready")</span>
+            </span>
+        </div>
+        <h1 style="font-size:clamp(28px,3.6vw,42px);margin:0 0 10px;">
+            @(ar ? "المعماري الذكي وباني الحزم المتكاملة" : "AI Script Architect & Stack Bundle Builder")
+        </h1>
+        <p style="color:var(--cv-text-secondary);max-width:780px;margin:0;font-size:15.5px;">
+            @(ar
+                ? "اشرح فكرة مشروعك بالعربية أو الإنجليزية: اختر سكربتًا واحدًا مثاليًا أو اطلب من الذكاء الاصطناعي بناء حزمة إطلاق متكاملة مع حساب أفضل قسيمة خصم ومقارنة أي سكربتين وجهًا لوجه."
+                : "Describe your business goal in English or Arabic: get matched with the best single script or let AI assemble a complete launch stack bundle — automatically calculating your highest-saving voucher and comparing any two scripts.")
+        </p>
+    </section>
+
+    <section class="cv-ai-form-card">
+        <div class="cv-ai-modes" role="tablist" aria-label="Recommendation Mode">
+            <button type="button" class="cv-ai-mode-btn is-active" data-ai-mode="single">
+                ✦ @(ar ? "أفضل سكربت واحد" : "Single Script Match")
+            </button>
+            <button type="button" class="cv-ai-mode-btn" data-ai-mode="bundle">
+                ⚡ @(ar ? "بناء حزمة إطلاق متكاملة (2–3 سكربتات + أفضل خصم)" : "Complete Stack Bundle (2–3 Scripts + Best Voucher)")
+            </button>
+        </div>
+
+        <form id="cv-architect-form">
+            <input type="hidden" id="cv-ai-mode" value="single" />
+            <label for="cv-ai-query" style="display:block;font-weight:600;margin-bottom:8px;color:#fff;font-size:15px;">
+                @(ar ? "ماذا تريد أن تبني؟" : "What website or platform do you want to launch?")
+            </label>
+            <textarea id="cv-ai-query" rows="3" style="width:100%;font-size:15px;"
+                      placeholder="@(ar ? "مثال: أريد إطلاق منصة تعليم إلكتروني مع موقع تسويقي بميزانية أقل من 250 دولار..." : "e.g., Launch a multi-tenant SaaS app + startup landing page under $270, or a clinic booking portal in ASP.NET Core...")">@initialQuery</textarea>
+
+            <div class="cv-ai-filters">
+                <div class="cv-ai-field">
+                    <label for="cv-ai-category">@(ar ? "التصنيف" : "Category")</label>
+                    <select id="cv-ai-category">
+                        <option value="">@(ar ? "كل التصنيفات (60 سكربت)" : "All Categories (60 Scripts)")</option>
+                        <option value="ecommerce-scripts">@(ar ? "التجارة الإلكترونية والأسواق" : "E-Commerce & Marketplaces")</option>
+                        <option value="saas-dashboards">@(ar ? "سكربتات SaaS ولوحات التحكم" : "SaaS & Admin Dashboards")</option>
+                        <option value="booking-lms-portals">@(ar ? "الحجوزات والتعليم والخدمات" : "Booking, LMS & Service Portals")</option>
+                        <option value="corporate-landing-kits">@(ar ? "الشركات والمعارض وصفحات الهبوط" : "Corporate, Portfolio & Landing Kits")</option>
+                    </select>
+                </div>
+
+                <div class="cv-ai-field">
+                    <label for="cv-ai-budget">@(ar ? "أقصى ميزانية (دولار USD)" : "Max Budget (USD $)")</label>
+                    <input type="number" id="cv-ai-budget" min="30" max="5000" step="10"
+                           placeholder="@(ar ? "مثلاً: 220 (اختياري)" : "e.g. 220 (optional)")" />
+                </div>
+
+                <div class="cv-ai-field">
+                    <label for="cv-ai-stack">@(ar ? "التقنية المفضلة" : "Preferred Tech Stack")</label>
+                    <select id="cv-ai-stack">
+                        <option value="">@(ar ? "أي تقنية" : "Any Tech Stack")</option>
+                        <option value="Next.js">Next.js 15 / React</option>
+                        <option value="ASP.NET Core">ASP.NET Core 10 / C#</option>
+                        <option value="Laravel">Laravel 12 / PHP</option>
+                        <option value="Vue">Vue 3 / Nuxt 3</option>
+                        <option value="Astro">Astro 5 / Static Speed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <div class="cv-ai-presets" style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="cv-tech-chip cv-preset-btn" style="cursor:pointer;"
+                            data-q="@(ar ? "سوق متعدد البائعين بـ Next.js وStripe تحت 200 دولار" : "Multi-vendor marketplace in Next.js with Stripe under $200")">
+                        @(ar ? "سوق متعدد البائعين" : "Multi-Vendor Marketplace")
+                    </button>
+                    <button type="button" class="cv-tech-chip cv-preset-btn" style="cursor:pointer;"
+                            data-q="@(ar ? "نظام حجز عيادات وأطباء واستشارات فيديو بـ ASP.NET Core" : "Clinic doctor appointment & telemedicine portal in ASP.NET Core")">
+                        @(ar ? "بوابة عيادات وطب عن بعد" : "Clinic & Telemedicine")
+                    </button>
+                    <button type="button" class="cv-tech-chip cv-preset-btn" style="cursor:pointer;"
+                            data-q="@(ar ? "قالب SaaS متعدد المستأجرين مع لوحة تحليلات وفوترة" : "Multi-tenant SaaS boilerplate with Stripe billing & analytics")">
+                        @(ar ? "منصة SaaS متكاملة" : "Multi-Tenant SaaS")
+                    </button>
+                    <button type="button" class="cv-tech-chip cv-preset-btn" style="cursor:pointer;"
+                            data-q="@(ar ? "أكاديمية دورات فيديو + صفحة هبوط للإطلاق تحت 250 دولار" : "Online video LMS academy + launch landing site under $250")"
+                            data-force-mode="bundle">
+                        ⚡ @(ar ? "حزمة إطلاق أكاديمية كاملة" : "Full Academy Stack Bundle")
+                    </button>
+                </div>
+
+                <button type="submit" class="cv-btn cv-btn-primary" id="cv-ai-submit">
+                    ✦ @(ar ? "تحليل واقتراح أفضل السكربتات" : "Analyze & Recommend Scripts")
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <div id="cv-ai-loading" style="display:none;text-align:center;padding:44px 20px;background:var(--cv-surface);border:1px solid var(--cv-border-strong);border-radius:18px;margin-bottom:28px;">
+        <div style="font-size:30px;margin-bottom:10px;color:var(--cv-accent-bright);">✦</div>
+        <strong style="display:block;font-size:17px;margin-bottom:6px;color:#fff;">
+            @(ar ? "جارٍ تحليل متطلباتك ومطابقتها مع مكتبة كود فولت..." : "Analyzing your requirements across all 60 CodeVault scripts...")
+        </strong>
+        <span style="color:var(--cv-muted);font-size:13.5px;">
+            @(ar ? "نعدّ لك التوصية المعمارية ونسبة التوافق وخارطة الإطلاق وأفضل قسيمة خصم" : "Crafting your architectural match, optimal voucher savings, and launch roadmap")
+        </span>
+    </div>
+
+    <div id="cv-ai-results" style="display:none;">
+        <div class="cv-ai-result-box">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+                <h2 style="margin:0;font-size:22px;">@(ar ? "التوصية المعمارية" : "Architectural Recommendation")</h2>
+                <span class="cv-tech-chip">✦ @(ar ? "تحليل CodeVault AI" : "CodeVault AI Verified")</span>
+            </div>
+            <p id="cv-ai-summary" style="font-size:15.5px;color:var(--cv-text-secondary);margin:0;line-height:1.7;"></p>
+            <div class="cv-roadmap" id="cv-ai-roadmap"></div>
+        </div>
+
+        @* Bundle Summary Box (shown in Stack Bundle mode) *@
+        <div id="cv-ai-bundle-box" class="cv-ai-bundle-bar" style="display:none;"></div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+            <div>
+                <h2 style="margin:0;font-size:24px;">@(ar ? "السكربتات المقترحة لمشروعك" : "Top Matched Scripts")</h2>
+                <small style="color:var(--cv-muted);font-size:13px;">@(ar ? "يمكنك تحديد أي سكربتين للمقارنة بينهما فورًا" : "Select any 2 scripts below to compare them head-to-head")</small>
+            </div>
+            <button type="button" class="cv-btn cv-btn-cyan" id="cv-ai-compare-btn" style="display:none;">
+                ⚖ @(ar ? "قارن السكربتين المحددين" : "Compare Selected 2 Scripts")
+            </button>
+        </div>
+
+        <div class="item-grid" id="cv-ai-cards"></div>
+
+        <div id="cv-ai-compare-box" class="cv-ai-result-box" style="display:none;margin-top:26px;border-color:rgba(129,140,248,0.5);">
+            <h3 style="margin:0 0 12px;">⚖ @(ar ? "مقارنة الذكاء الاصطناعي وجهًا لوجه" : "Head-to-Head AI Script Comparison")</h3>
+            <div id="cv-ai-compare-content"></div>
+        </div>
+    </div>
+</div>

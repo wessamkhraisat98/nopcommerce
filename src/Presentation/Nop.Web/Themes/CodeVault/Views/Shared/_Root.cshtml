@@ -1,0 +1,148 @@
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    Layout = "_Root.Head";
+    var ar = (await workContext.GetWorkingLanguageAsync()).Rtl;
+    var reqPath = Context.Request.Path.Value ?? "";
+    var hideFab = reqPath.StartsWith("/ai-architect", StringComparison.OrdinalIgnoreCase)
+        || reqPath.StartsWith("/cart", StringComparison.OrdinalIgnoreCase)
+        || reqPath.StartsWith("/onepagecheckout", StringComparison.OrdinalIgnoreCase)
+        || reqPath.StartsWith("/checkout", StringComparison.OrdinalIgnoreCase)
+        || reqPath.StartsWith("/login", StringComparison.OrdinalIgnoreCase)
+        || reqPath.StartsWith("/register", StringComparison.OrdinalIgnoreCase);
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+<div class="master-wrapper-page" data-cv-lang="@(ar ? "ar" : "en")">
+    <div class="cv-scroll-progress" id="cv-scroll-progress" aria-hidden="true"></div>
+    @await Component.InvokeAsync(typeof(AdminHeaderLinksViewComponent))
+    @{ await Html.RenderPartialAsync("_Header"); }
+    <main class="master-wrapper-content" id="main">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+        @if (IsSectionDefined("Breadcrumb"))
+        {
+            @RenderSection("Breadcrumb")
+        }
+        <div class="master-column-wrapper">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </main>
+    @await Component.InvokeAsync(typeof(FooterViewComponent))
+
+    @* Global Command Palette Modal (Ctrl+K / ⌘K) *@
+    <div class="cv-cmd-backdrop" id="cv-cmd-backdrop" role="dialog" aria-modal="true" aria-label="@(ar ? "البحث السريع" : "Quick Command Search")">
+        <div class="cv-cmd-modal">
+            <form class="cv-cmd-input-row" method="get" action="/search" id="cv-cmd-form">
+                <input type="hidden" name="advs" value="true" />
+                <input type="hidden" name="sid" value="true" />
+                <span style="color:var(--cv-dim);font-size:16px;" aria-hidden="true">⌕</span>
+                <input type="text" name="q" id="cv-cmd-input" autocomplete="off"
+                       placeholder="@(ar ? "ابحث عن سكربت، تقنية (Next.js، Laravel)، أو اضغط Enter..." : "Search scripts, Next.js, Laravel, SaaS, or press Enter...")" />
+                <kbd class="cv-kbd">ESC</kbd>
+            </form>
+            <div class="cv-cmd-results" id="cv-cmd-results">
+                <div id="cv-cmd-live-results"></div>
+                <div class="cv-cmd-group-label">@(ar ? "تنقل سريع" : "Quick Actions")</div>
+                <a class="cv-cmd-item" href="/ai-architect">
+                    <span>✦ @(ar ? "اسأل المعماري الذكي عن فكرة موقعك" : "Ask AI Script Architect for tailored picks")</span>
+                    <small>/ai-architect</small>
+                </a>
+                <a class="cv-cmd-item" href="/scripts">
+                    <span>@(ar ? "استعراض جميع الـ 60 سكربت الجاهزة" : "Browse all 60 production scripts")</span>
+                    <small>/scripts</small>
+                </a>
+                <div class="cv-cmd-group-label">@(ar ? "التصنيفات" : "Categories")</div>
+                <a class="cv-cmd-item" href="/ecommerce-scripts">
+                    <span>@(ar ? "التجارة الإلكترونية والأسواق" : "E-Commerce & Marketplaces")</span>
+                    <small>15 @(ar ? "سكربت" : "scripts")</small>
+                </a>
+                <a class="cv-cmd-item" href="/saas-dashboards">
+                    <span>@(ar ? "سكربتات SaaS ولوحات التحكم" : "SaaS & Admin Dashboards")</span>
+                    <small>15 @(ar ? "سكربت" : "scripts")</small>
+                </a>
+                <a class="cv-cmd-item" href="/booking-lms-portals">
+                    <span>@(ar ? "الحجوزات والتعليم والخدمات" : "Booking, LMS & Service Portals")</span>
+                    <small>15 @(ar ? "سكربت" : "scripts")</small>
+                </a>
+                <a class="cv-cmd-item" href="/corporate-landing-kits">
+                    <span>@(ar ? "الشركات والمعارض وصفحات الهبوط" : "Corporate, Portfolio & Landing Kits")</span>
+                    <small>15 @(ar ? "سكربت" : "scripts")</small>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* Global Script Quick-Preview Glass Modal *@
+    <div class="cv-qv-backdrop" id="cv-qv-backdrop" role="dialog" aria-modal="true" aria-label="@(ar ? "معاينة سريعة للسكربت" : "Script Quick Preview")">
+        <div class="cv-qv-modal">
+            <button type="button" class="cv-qv-close" id="cv-qv-close" aria-label="Close">&times;</button>
+            <div class="cv-qv-grid" id="cv-qv-body">
+                <div style="padding:40px;text-align:center;color:var(--cv-muted);">@(ar ? "جارٍ التحميل..." : "Loading preview...")</div>
+            </div>
+        </div>
+    </div>
+
+    @* Global Floating CodeVault AI Script Copilot (hidden on AI, Cart, Checkout & Auth flows) *@
+    <div style="display:none">@Html.AntiForgeryToken()</div>
+    @if (!hideFab)
+    {
+    <button type="button" class="cv-copilot-fab" id="cv-copilot-fab" aria-expanded="false" aria-controls="cv-copilot-drawer"
+            title="@(ar ? "مساعد كود فولت الذكي" : "CodeVault AI Copilot")"
+            aria-label="@(ar ? "مساعد كود فولت الذكي" : "CodeVault AI Copilot")">
+        <span class="cv-fab-spark" aria-hidden="true">✦</span>
+        <span class="cv-fab-label">@(ar ? "المساعد الذكي" : "AI Copilot")</span>
+    </button>
+
+    <aside class="cv-copilot-drawer" id="cv-copilot-drawer" aria-label="@(ar ? "مساعد كود فولت الذكي" : "CodeVault AI Copilot")">
+        <div class="cv-copilot-head">
+            <div>
+                <strong style="display:block;font-size:14.5px;color:#fff;">
+                    ✦ @(ar ? "مساعد كود فولت الذكي" : "CodeVault AI Copilot")
+                </strong>
+                <small style="color:var(--cv-muted);font-family:var(--cv-font-mono);font-size:11px;display:inline-flex;align-items:center;gap:6px;">
+                    <span class="cv-pulse-dot" style="width:6px;height:6px;"></span>
+                    @(ar ? "متصل الآن · مستشار الـ 60 سكربت" : "Online Now · Smart 60-Script Advisor")
+                </small>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+                <a href="/ai-architect" style="font-size:12px;color:var(--cv-text-secondary);padding:4px 9px;border:1px solid var(--cv-border);border-radius:7px;">
+                    @(ar ? "فتح كامل" : "Full View")
+                </a>
+                <button type="button" id="cv-copilot-close" aria-label="Close" style="background:transparent;border:none;color:var(--cv-muted);font-size:20px;cursor:pointer;line-height:1;">&times;</button>
+            </div>
+        </div>
+        <div class="cv-copilot-body" id="cv-copilot-messages">
+            <div class="cv-chat-bubble bot">
+                @(ar
+                    ? "مرحبًا بك! أخبرني بفكرة الموقع الذي تريد إطلاقه (والميزانية أو التقنية إن وجدت)، وسأرشّح لك فورًا أنسب السكربتات الجاهزة."
+                    : "Hi! Tell me about the website or platform you want to launch (plus optional budget or stack), and I'll recommend the best ready-made scripts right away.")
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                    <button type="button" class="cv-tech-chip cv-quick-ask" style="cursor:pointer;"
+                            data-prompt="@(ar ? "أريد سوقًا متعدد البائعين بميزانية أقل من 200 دولار" : "Multi-vendor marketplace under $200")">
+                        @(ar ? "سوق متعدد البائعين" : "Multi-vendor store")
+                    </button>
+                    <button type="button" class="cv-tech-chip cv-quick-ask" style="cursor:pointer;"
+                            data-prompt="@(ar ? "أريد منصة دورات فيديو واختبارات بـ Laravel" : "Online video course LMS in Laravel")">
+                        @(ar ? "منصة دورات LMS" : "Video LMS")
+                    </button>
+                    <button type="button" class="cv-tech-chip cv-quick-ask" style="cursor:pointer;"
+                            data-prompt="@(ar ? "أبحث عن قالب SaaS متعدد المستأجرين بـ Next.js" : "Next.js multi-tenant SaaS starter kit")">
+                        @(ar ? "قالب SaaS بـ Next.js" : "Next.js SaaS kit")
+                    </button>
+                </div>
+            </div>
+        </div>
+        <form class="cv-copilot-foot" id="cv-copilot-form">
+            <input type="text" id="cv-copilot-input" autocomplete="off"
+                   placeholder="@(ar ? "اسألني مثلاً: عيادة وحجوزات بـ ASP.NET..." : "Ask e.g. Clinic booking portal in ASP.NET...")" />
+            <button type="submit" class="cv-btn cv-btn-primary" style="padding:8px 14px;font-size:13px;">
+                @(ar ? "إرسال" : "Ask")
+            </button>
+        </form>
+    </aside>
+    }
+</div>
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

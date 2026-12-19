@@ -1,0 +1,109 @@
+@using Nop.Core
+@using Nop.Services.Customers
+@using Nop.Services.Orders
+@inject IWorkContext workContext
+@inject ICustomerService customerService
+@inject IShoppingCartService shoppingCartService
+@inject IStoreContext storeContext
+@{
+    var lang = await workContext.GetWorkingLanguageAsync();
+    var ar = lang.Rtl;
+    var customer = await workContext.GetCurrentCustomerAsync();
+    var isRegistered = await customerService.IsRegisteredAsync(customer);
+    var store = await storeContext.GetCurrentStoreAsync();
+    var cartItems = await shoppingCartService.GetShoppingCartAsync(customer, Nop.Core.Domain.Orders.ShoppingCartType.ShoppingCart, store.Id);
+    var cartCount = cartItems.Sum(x => x.Quantity);
+}
+<header class="cv-header" id="cv-header">
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    <div class="cv-header-inner">
+        <div class="cv-header-brand">
+            @await Component.InvokeAsync(typeof(LogoViewComponent))
+        </div>
+
+        <nav class="cv-nav" aria-label="Main navigation">
+            <a href="/scripts" class="cv-nav-link">@(ar ? "كل السكربتات" : "Scripts")</a>
+
+            <div class="cv-nav-dropdown" id="cv-cat-dropdown">
+                <button type="button" class="cv-nav-link cv-dropdown-trigger" aria-expanded="false">
+                    @(ar ? "التصنيفات ▾" : "Categories ▾")
+                </button>
+                <div class="cv-dropdown-menu">
+                    <a href="/ecommerce-scripts" class="cv-dropdown-item">
+                        <strong>@(ar ? "التجارة الإلكترونية والأسواق" : "E-Commerce & Marketplaces")</strong>
+                        <span>@(ar ? "15 سكربت · متاجر، أسواق متعددة البائعين، B2B" : "15 scripts · Multi-vendor, headless, B2B")</span>
+                    </a>
+                    <a href="/saas-dashboards" class="cv-dropdown-item">
+                        <strong>@(ar ? "سكربتات SaaS ولوحات التحكم" : "SaaS & Admin Dashboards")</strong>
+                        <span>@(ar ? "15 سكربت · CRM، ERP، فوترة وتحليلات" : "15 scripts · Boilerplates, CRM, ERP, analytics")</span>
+                    </a>
+                    <a href="/booking-lms-portals" class="cv-dropdown-item">
+                        <strong>@(ar ? "الحجوزات والتعليم والخدمات" : "Booking, LMS & Service Portals")</strong>
+                        <span>@(ar ? "15 سكربت · أكاديميات، عيادات، فنادق، عقار" : "15 scripts · Video LMS, clinics, hotels, jobs")</span>
+                    </a>
+                    <a href="/corporate-landing-kits" class="cv-dropdown-item">
+                        <strong>@(ar ? "الشركات والمعارض وصفحات الهبوط" : "Corporate, Portfolio & Landing Kits")</strong>
+                        <span>@(ar ? "15 سكربت · شركات ناشئة، وكالات، توثيق" : "15 scripts · Startups, agencies, docs, sites")</span>
+                    </a>
+                </div>
+            </div>
+
+            <a href="/ai-architect" class="cv-nav-link cv-nav-ai">
+                <span aria-hidden="true">✦</span>
+                @(ar ? "المعماري الذكي" : "AI Architect")
+            </a>
+            <a href="/digital-licensing" class="cv-nav-link">@(ar ? "التراخيص" : "Licensing")</a>
+
+            <div class="cv-mobile-nav-extras">
+                <form method="get" action="/search" class="cv-mobile-search-form">
+                    <input type="hidden" name="advs" value="true" />
+                    <input type="hidden" name="sid" value="true" />
+                    <input type="text" name="q" autocomplete="off" placeholder="@(ar ? "ابحث في 60 سكربت..." : "Search 60 scripts...")" />
+                    <button type="submit" class="cv-btn cv-btn-primary" style="padding:8px 14px;font-size:13px;">@(ar ? "بحث" : "Search")</button>
+                </form>
+                <div class="cv-mobile-auth-row">
+                    @if (isRegistered)
+                    {
+                        <a href="/customer/info" class="cv-btn cv-btn-ghost" style="flex:1;">@(ar ? "حسابي" : "My Account")</a>
+                        <a href="/order/history" class="cv-btn cv-btn-ghost" style="flex:1;">@(ar ? "طلباتي" : "Orders")</a>
+                        <a href="/logout" class="cv-btn cv-btn-ghost">@(ar ? "خروج" : "Logout")</a>
+                    }
+                    else
+                    {
+                        <a href="/login" class="cv-btn cv-btn-primary" style="flex:1;">@(ar ? "تسجيل الدخول" : "Sign in")</a>
+                        <a href="/register" class="cv-btn cv-btn-ghost" style="flex:1;">@(ar ? "حساب جديد" : "Register")</a>
+                    }
+                </div>
+                <a href="/wishlist" class="cv-nav-link">@(ar ? "قائمة المفضلة ♥" : "Saved Wishlist ♥")</a>
+            </div>
+        </nav>
+
+        <button type="button" class="cv-cmd-trigger" id="cv-cmd-open" aria-label="@(ar ? "بحث سريع" : "Quick search")">
+            <span>@(ar ? "ابحث في 60 سكربت..." : "Search 60 scripts...")</span>
+            <kbd class="cv-kbd">Ctrl K</kbd>
+        </button>
+
+        <div class="cv-header-actions">
+            <div class="cv-lang-switch">
+                @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+            </div>
+
+            @if (isRegistered)
+            {
+                <a href="/customer/info" class="cv-action-pill">@(ar ? "حسابي" : "Account")</a>
+                <a href="/logout" class="cv-action-pill">@(ar ? "خروج" : "Logout")</a>
+            }
+            else
+            {
+                <a href="/login" class="cv-action-pill">@(ar ? "دخول" : "Sign in")</a>
+            }
+
+            <a href="/cart" class="cv-action-pill cv-cart-pill" id="topcartlink">
+                <span>@(ar ? "السلة" : "Cart")</span>
+                <span class="cart-qty">(@cartCount)</span>
+            </a>
+
+            <button type="button" class="cv-mobile-toggle" id="cv-mobile-toggle" aria-label="Menu">☰</button>
+        </div>
+    </div>
+</header>
